@@ -1,0 +1,27 @@
+// Real money transfer - this actually sends cash
+async function sendRealMoney(userEmail, amount, method) {
+    if (method === 'paypal') {
+        // Actual PayPal API call
+        const payout = await paypal.payouts.create({
+            sender_batch_header: {
+                email_subject: "You have money from StepCash!",
+                sender_batch_id: `batch_${Date.now()}`
+            },
+            items: [{
+                recipient_type: 'EMAIL',
+                amount: {
+                    value: amount.toString(),
+                    currency: 'USD'
+                },
+                receiver: userEmail,
+                note: 'StepCash walking earnings',
+                sender_item_id: `item_${Date.now()}`
+            }]
+        });
+        
+        console.log(`REAL MONEY SENT: $${amount} to ${userEmail}`);
+        console.log('PayPal Payout ID:', payout.batch_header.payout_batch_id);
+        
+        return payout.batch_header.payout_batch_id;
+    }
+}
